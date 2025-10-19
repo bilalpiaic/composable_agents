@@ -49,9 +49,9 @@ Independent Test: Valid manifest passes; broken manifest yields path-specific er
 
 ## Phase 6 — Polish & Cross-Cutting
 
-- [ ] T021 Add quickstart runner script to start services in src/cli/serve.py
-- [ ] T022 Ensure 401/403/4xx error bodies match OpenAPI and include insufficient_scope when applicable in src/lib/errors.py
-- [ ] T023 Provide retry/backoff for SQLite locked DB and documented recovery command in src/lib/registry.py
+- [X] T021 Add quickstart runner script to start services in src/cli/serve.py
+- [X] T022 Ensure 401/403/4xx error bodies match OpenAPI and include insufficient_scope when applicable in src/app/errors.py and src/app/auth.py
+- [X] T023 Provide retry/backoff for SQLite locked DB and documented recovery command in src/app/registry.py
 - [ ] T024 Align OpenAPI examples with actual responses and re-generate docs in specs/001-composable-agent/contracts/
 
 ## Phase 7 — Remediation (from analysis)

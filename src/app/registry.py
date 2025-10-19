@@ -5,6 +5,7 @@ import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional
+import time
 
 
 DEFAULT_DB_PATH = os.getenv("DB_PATH", "./data/registry.db")
@@ -69,8 +70,10 @@ class Registry:
             )
         return result
 
-    def upsert_capability(self, cap: Capability) -> None:
-        self._conn.execute(
+    def upsert_capability(self, cap: Capability, retries: int = 3, backoff_s: float = 0.05) -> None:
+        for attempt in range(retries):
+            try:
+                self._conn.execute(
             """
             INSERT INTO capability(name, description, input_schema, output_schema, p95_latency_ms)
             VALUES(?,?,?,?,?)
@@ -88,8 +91,14 @@ class Registry:
                 cap.output_schema,
                 cap.p95_latency_ms,
             ),
-        )
-        self._conn.commit()
+                )
+                self._conn.commit()
+                return
+            except sqlite3.OperationalError as e:
+                if "database is locked" in str(e).lower() and attempt < retries - 1:
+                    time.sleep(backoff_s * (2 ** attempt))
+                    continue
+                raise
 
     def capability_exists(self, name: str) -> bool:
         cur = self._conn.execute("SELECT 1 FROM capability WHERE name=?", (name,))

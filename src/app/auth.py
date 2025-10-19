@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Iterable, List, Optional, Set
 
 from fastapi import Depends, HTTPException, Request, status
+from .errors import unauthorized, insufficient_scope
 
 
 REQUIRED_SCOPES = {
@@ -50,16 +51,10 @@ async def get_token(request: Request) -> Token:
     header = request.headers.get("Authorization")
     raw = parse_bearer_token(header)
     if not raw:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={"code": "unauthorized", "message": "Missing or invalid token"},
-        )
+        raise unauthorized()
     token = decode_token(raw)
     if not token:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={"code": "unauthorized", "message": "Missing or invalid token"},
-        )
+        raise unauthorized()
     return token
 
 
@@ -70,13 +65,7 @@ def require_scopes(required: Iterable[str]):
         if not required_set.issubset(token.scopes):
             # pick first missing for message clarity
             missing = next(iter(required_set - token.scopes)) if required_set - token.scopes else "unknown"
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail={
-                    "code": "insufficient_scope",
-                    "message": f"Required scope {missing} not present",
-                },
-            )
+            raise insufficient_scope(missing)
         return token
 
     return _dep
