@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Iterable, List, Optional, Set
+from typing import Iterable, Optional, Set
 
 from fastapi import Depends, HTTPException, Request, status
+from pydantic import BaseModel
 from .errors import unauthorized, insufficient_scope
 
 
@@ -14,8 +14,7 @@ REQUIRED_SCOPES = {
 }
 
 
-@dataclass(frozen=True)
-class Token:
+class Token(BaseModel):
     subject: str
     scopes: Set[str]
 

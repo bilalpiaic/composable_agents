@@ -17,12 +17,34 @@ class ErrorModel(BaseModel):
     message: str
 
 
+class PricingModel(BaseModel):
+    model: Optional[str] = None
+    currency: Optional[str] = None
+    rates: Optional[Dict[str, float]] = None
+
+
+class TrustModel(BaseModel):
+    score: Optional[float] = None
+    invocations_30d: Optional[int] = None
+    success_rate: Optional[float] = None
+
+
 class CapabilityModel(BaseModel):
     name: str
     description: str
     input_schema: Optional[Dict[str, Any]] = None
     output_schema: Optional[Dict[str, Any]] = None
     sla: Optional[Dict[str, Any]] = None
+    pricing: Optional[PricingModel] = None
+    trust: Optional[TrustModel] = None
+
+
+class A2AContext(BaseModel):
+    timeout: Optional[int] = Field(None, description="milliseconds")
+
+
+class A2ABilling(BaseModel):
+    max_cost: Optional[float] = None
 
 
 class A2AMessage(BaseModel):
@@ -30,14 +52,8 @@ class A2AMessage(BaseModel):
     recipient: str
     intent: str
     payload: Dict[str, Any]
-    class Context(BaseModel):
-        timeout: Optional[int] = Field(None, description="milliseconds")
-
-    class Billing(BaseModel):
-        max_cost: Optional[float] = None
-
-    context: Optional[Context] = None
-    billing: Optional[Billing] = None
+    context: Optional[A2AContext] = None
+    billing: Optional[A2ABilling] = None
 
 
 class MCPExecuteRequest(BaseModel):
@@ -51,6 +67,17 @@ class MCPExecuteResponse(BaseModel):
     result: Optional[Any] = None
     timestamp: datetime
     error: Optional[Dict[str, Any]] = None
+
+
+class OAuthTokenRequest(BaseModel):
+    grant_type: str = "client_credentials"
+    scope: Optional[str] = None  # space-delimited per RFC6749
+
+
+class OAuthTokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int = 3600
 
 
 def _setup_logging() -> None:
@@ -88,19 +115,17 @@ def create_app() -> FastAPI:
         result: List[CapabilityModel] = []
         for c in caps:
             sla = {"p95_latency_ms": c.p95_latency_ms} if c.p95_latency_ms is not None else None
-            # Include demo pricing/trust
-            cap = CapabilityModel(
-                name=c.name,
-                description=c.description,
-                input_schema={},
-                output_schema={},
-                sla=sla,
+            result.append(
+                CapabilityModel(
+                    name=c.name,
+                    description=c.description,
+                    input_schema={},
+                    output_schema={},
+                    sla=sla,
+                    pricing=PricingModel(model="demo", currency="USD", rates={"per_invocation": 0.0}),
+                    trust=TrustModel(score=0.99, invocations_30d=1, success_rate=1.0),
+                )
             )
-            # Attach extra fields by returning dict with additional properties
-            cap_dict = cap.model_dump()
-            cap_dict["pricing"] = {"model": "demo", "currency": "USD", "rates": {"per_invocation": 0.0}}
-            cap_dict["trust"] = {"score": 0.99, "invocations_30d": 1, "success_rate": 1.0}
-            result.append(CapabilityModel.model_validate(cap_dict))
         return result
 
     @app.post(
@@ -154,15 +179,6 @@ def create_app() -> FastAPI:
         except Exception:  # best-effort audit
             logging.getLogger(__name__).warning("Audit log write failed", exc_info=True)
         return MCPExecuteResponse(result={"ok": True, "capability": req.capability}, timestamp=ts)
-
-    class OAuthTokenRequest(BaseModel):
-        grant_type: str = "client_credentials"
-        scope: Optional[str] = None  # space-delimited per RFC6749
-
-    class OAuthTokenResponse(BaseModel):
-        access_token: str
-        token_type: str = "bearer"
-        expires_in: int = 3600
 
     @app.post("/oauth/token", response_model=OAuthTokenResponse)
     async def oauth_token(req: OAuthTokenRequest):
