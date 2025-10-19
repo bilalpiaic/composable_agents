@@ -5,10 +5,10 @@ Branch: 001-composable-agent
 
 ## Phase 1 — Setup
 
-- [ ] T001 Initialize Python project structure in repo root (src/, tests/) per plan.md
-- [ ] T002 Add pyproject.toml with FastAPI, Uvicorn, Pydantic, pytest dependencies at repo root
-- [ ] T003 Create .env.example with auth and DB configs (TOKEN_ISSUER, DB_PATH=./data/registry.db) at repo root
-- [ ] T004 Create data/ directory and ensure .gitkeep at data/.gitkeep for SQLite path
+- [X] T001 Initialize Python project structure in repo root (src/, tests/) per plan.md
+- [X] T002 Add pyproject.toml with FastAPI, Uvicorn, Pydantic, pytest dependencies at repo root
+- [X] T003 Create .env.example with auth and DB configs (TOKEN_ISSUER, DB_PATH=./data/registry.db) at repo root
+- [X] T004 Create data/ directory and ensure .gitkeep at data/.gitkeep for SQLite path
 
 ## Phase 2 — Foundational
 
