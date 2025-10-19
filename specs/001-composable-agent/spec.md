@@ -5,6 +5,13 @@
 **Status**: Draft  
 **Input**: User description: "Composable Agent Architecture reference feature"
 
+## Clarifications
+
+### Session 2025-10-19
+
+- Q: Security/auth for A2A and MCP → A: OAuth2 for both
+- Q: Contracts format for discovery → A: OpenAPI only
+
 ## User Scenarios & Testing *(mandatory)*
 
 <!--
@@ -96,10 +103,14 @@ A developer can validate Skill/Subagent/MCP manifests against provided schemas a
 - **FR-006**: Include pricing and trust fields in capability discovery.
 - **FR-007**: Enforce cost ceilings in A2A invocation (`billing.max_cost`) with clear error on violation.
 - **FR-008**: Provide validation instructions and scripts for manifests.
+- **FR-009**: Use OpenAPI only for A2A discovery and MCP execute in this feature; no GraphQL. Document that GraphQL may be considered later as an extension.
 
 NEEDS CLARIFICATION:
-- **FR-009**: Whether to include GraphQL schemas alongside OpenAPI for discovery.
 - **FR-010**: Persistence backend for a registry demo (SQLite vs in-memory) in this feature.
+
+Security & Auth (resolved):
+- **FR-011**: Secure both A2A endpoints and MCP `/execute` with OAuth2 (Client Credentials). Define scopes: `a2a.read`, `a2a.invoke`, `mcp.execute`.
+- **FR-012**: OpenAPI MUST document OAuth2 security scheme, token endpoint, required scopes, and 401/403 error responses (including `insufficient_scope`).
 
 ### Key Entities *(include if feature involves data)*
 
@@ -107,8 +118,8 @@ NEEDS CLARIFICATION:
 - **Agent**: id (DID), version, organization, capabilities[], pricing, trust
 - **Pricing**: model, currency, rates { per_invocation, per_1k_tokens }, tiers[]
 - **TrustMetrics**: score, invocations_30d, success_rate
-- **A2AMessage**: sender, recipient, intent, payload, context.timeout, billing, security
-- **MCPExecuteRequest**: capability, action, parameters, timestamp, auth
+- **A2AMessage**: sender, recipient, intent, payload, context.timeout, billing; Authorization: Bearer token (OAuth2)
+- **MCPExecuteRequest**: capability, action, parameters, timestamp; Authorization: Bearer token (OAuth2)
 - **MCPExecuteResponse**: result, timestamp, error?
 
 ## Success Criteria *(mandatory)*
@@ -124,4 +135,6 @@ NEEDS CLARIFICATION:
 - **SC-002**: A2A discovery returns capability list with pricing/trust in < 500 ms locally.
 - **SC-003**: MCP `POST /execute` responds with 200 and a valid result for a happy-path request; returns a 4xx with a structured error for invalid capability.
 - **SC-004**: Schemas validate example manifests with 100% pass rate; intentionally broken manifests yield ≥1 precise validation error.
+- **SC-005**: With a valid OAuth2 token and scope, A2A discovery and MCP execute succeed; missing/insufficient scopes produce 401/403 with clear error bodies.
+
 
