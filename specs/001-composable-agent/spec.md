@@ -11,6 +11,7 @@
 
 - Q: Security/auth for A2A and MCP → A: OAuth2 for both
 - Q: Contracts format for discovery → A: OpenAPI only
+- Q: Registry persistence for discovery mock → A: SQLite file-backed registry
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -85,6 +86,8 @@ A developer can validate Skill/Subagent/MCP manifests against provided schemas a
 - Billing `max_cost` below provider’s minimum price.
 - MCP execute receives an unknown capability or action.
 - Manifest version mismatch (e.g., schema version not supported).
+- SQLite database file is locked (e.g., concurrent writer); requests receive a clear 503/429-style error with retry guidance.
+- SQLite database corruption detected; system refuses to serve discovery with a 5xx and provides a documented reset/migration path.
 
 ## Requirements *(mandatory)*
 
@@ -105,8 +108,7 @@ A developer can validate Skill/Subagent/MCP manifests against provided schemas a
 - **FR-008**: Provide validation instructions and scripts for manifests.
 - **FR-009**: Use OpenAPI only for A2A discovery and MCP execute in this feature; no GraphQL. Document that GraphQL may be considered later as an extension.
 
-NEEDS CLARIFICATION:
-- **FR-010**: Persistence backend for a registry demo (SQLite vs in-memory) in this feature.
+- **FR-010**: Use a SQLite file-backed registry for the discovery mock. Defaults: `./data/registry.db` (relative to repo root). On startup, auto-create schema if missing. Clearly handle locked/corrupt DB states with actionable errors and a documented recovery command.
 
 Security & Auth (resolved):
 - **FR-011**: Secure both A2A endpoints and MCP `/execute` with OAuth2 (Client Credentials). Define scopes: `a2a.read`, `a2a.invoke`, `mcp.execute`.
@@ -136,5 +138,6 @@ Security & Auth (resolved):
 - **SC-003**: MCP `POST /execute` responds with 200 and a valid result for a happy-path request; returns a 4xx with a structured error for invalid capability.
 - **SC-004**: Schemas validate example manifests with 100% pass rate; intentionally broken manifests yield ≥1 precise validation error.
 - **SC-005**: With a valid OAuth2 token and scope, A2A discovery and MCP execute succeed; missing/insufficient scopes produce 401/403 with clear error bodies.
+- **SC-006**: Discovery registry entries persist across process restarts (insert → restart → read returns same entries).
 
 
