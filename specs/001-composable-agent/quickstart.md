@@ -6,8 +6,13 @@ This quickstart runs local reference endpoints for A2A discovery/invoke and MCP 
 - Python 3.11+
 
 ## Steps
-1) Install dependencies (to be defined during implementation).
-2) Start the reference server (to be defined during implementation).
+1) Install dependencies
+   - python3 -m venv .venv
+   - source .venv/bin/activate
+   - pip install -e .
+   - pip install pytest pyyaml jsonschema uvicorn fastapi pydantic
+2) Start the reference server
+   - python -m src.cli.serve --host 0.0.0.0 --port 8000
 3) Obtain a demo token (stub endpoint):
    - POST /oauth/token → returns access_token with requested scopes
 4) Call endpoints:
@@ -18,4 +23,4 @@ This quickstart runs local reference endpoints for A2A discovery/invoke and MCP 
 ## Notes
 - SQLite DB is at ./data/registry.db; created on first run. If DB lock occurs, retry or stop the process using the file. For corruption, follow the recovery steps in research.md.
 - OpenAPI contract is at `specs/001-composable-agent/contracts/openapi.yaml`.
- - Manifest validation instructions: see `docs/validation.md`.
+- Manifest validation instructions: see `docs/validation.md`.

@@ -142,7 +142,8 @@ def create_app() -> FastAPI:
     async def execute(req: MCPExecuteRequest, token: Token = Depends(require_scopes(["mcp.execute"]))):
         # capability validation
         if not registry.capability_exists(req.capability):
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unknown capability")
+            from .errors import unknown_capability
+            raise unknown_capability(req.capability)
         # simplistic: return timestamp and echo result; also audit log
         ts = datetime.now(timezone.utc)
         try:

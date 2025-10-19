@@ -22,3 +22,10 @@ def request_timeout():
         status_code=status.HTTP_408_REQUEST_TIMEOUT,
         detail={"code": "timeout", "message": "Operation exceeded context.timeout"},
     )
+
+
+def unknown_capability(name: str):
+    return HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail={"code": "unknown_capability", "message": f"Unknown capability: {name}"},
+    )

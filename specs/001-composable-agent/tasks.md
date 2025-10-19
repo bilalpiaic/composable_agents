@@ -52,7 +52,7 @@ Independent Test: Valid manifest passes; broken manifest yields path-specific er
 - [X] T021 Add quickstart runner script to start services in src/cli/serve.py
 - [X] T022 Ensure 401/403/4xx error bodies match OpenAPI and include insufficient_scope when applicable in src/app/errors.py and src/app/auth.py
 - [X] T023 Provide retry/backoff for SQLite locked DB and documented recovery command in src/app/registry.py
-- [ ] T024 Align OpenAPI examples with actual responses and re-generate docs in specs/001-composable-agent/contracts/
+- [X] T024 Align OpenAPI examples with actual responses and re-generate docs in specs/001-composable-agent/contracts/
 
 ## Phase 7 — Remediation (from analysis)
 
@@ -60,8 +60,8 @@ Independent Test: Valid manifest passes; broken manifest yields path-specific er
 - [X] T026 Add contract test for POST /a2a/invoke in tests/contract/test_a2a_invoke_contract.py
 - [X] T027 Add contract test for POST /execute in tests/contract/test_mcp_execute_contract.py
 - [X] T028 [US1] Return pricing and trust fields in GET /capabilities per OpenAPI in src/app/main.py and verify example matches
-- [ ] T029 Write validation instructions in docs/validation.md and link from specs/001-composable-agent/quickstart.md
-- [ ] T030 Add OpenAPI 401/403 example bodies (insufficient_scope) under specs/001-composable-agent/contracts/openapi.yaml
+- [X] T029 Write validation instructions in docs/validation.md and link from specs/001-composable-agent/quickstart.md
+- [X] T030 Add OpenAPI 401/403 example bodies (insufficient_scope) under specs/001-composable-agent/contracts/openapi.yaml
 - [X] T031 Validate presence of 401/403 examples in tests/contract/test_security_examples.py
 - [X] T032 [US1] Enforce A2A request timeout and map to a clear error in src/app/main.py
 
