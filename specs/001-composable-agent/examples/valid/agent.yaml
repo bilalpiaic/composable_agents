@@ -1,0 +1,17 @@
+id: did:example:agent-1
+version: "1.0.0"
+organization: Example Org
+capabilities:
+  - name: echo
+    description: Echo payload
+    input_schema: {}
+    output_schema: {}
+pricing:
+  model: per_invocation
+  currency: USD
+  rates:
+    per_invocation: 0.0
+trust:
+  score: 99.0
+  invocations_30d: 10
+  success_rate: 0.98

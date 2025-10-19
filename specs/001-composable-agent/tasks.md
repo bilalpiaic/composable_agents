@@ -43,9 +43,9 @@ Independent Test: POST /execute → returns result+timestamp; invalid capability
 Goal: Validate Skill/Subagent/MCP manifests against schemas; report errors precisely.
 Independent Test: Valid manifest passes; broken manifest yields path-specific error.
 
-- [ ] T018 [US3] Add JSON Schemas or Pydantic models for manifests in src/models/manifests.py
-- [ ] T019 [US3] Implement validation CLI/script in src/cli/validate_manifests.py
-- [ ] T020 [US3] Provide example manifests and broken variants under specs/001-composable-agent/examples/
+- [X] T018 [US3] Add JSON Schemas or Pydantic models for manifests in src/models/manifests.py
+- [X] T019 [US3] Implement validation CLI/script in src/cli/validate_manifests.py
+- [X] T020 [US3] Provide example manifests and broken variants under specs/001-composable-agent/examples/
 
 ## Phase 6 — Polish & Cross-Cutting
 

@@ -1,0 +1,12 @@
+id: did:example:agent-1
+version: "1.0.0"
+organization: Example Org
+capabilities:
+  - name: echo
+    description: Echo payload
+    input_schema: {}
+    output_schema: {}
+  - name: echo
+    description: Duplicate name
+    input_schema: {}
+    output_schema: {}
