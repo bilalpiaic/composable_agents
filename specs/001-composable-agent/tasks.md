@@ -55,9 +55,26 @@ Independent Test: Valid manifest passes; broken manifest yields path-specific er
 - [ ] T023 Provide retry/backoff for SQLite locked DB and documented recovery command in src/lib/registry.py
 - [ ] T024 Align OpenAPI examples with actual responses and re-generate docs in specs/001-composable-agent/contracts/
 
+## Phase 7 — Remediation (from analysis)
+
+- [ ] T025 Add contract test for GET /capabilities in tests/contract/test_capabilities_contract.py
+- [ ] T026 Add contract test for POST /a2a/invoke in tests/contract/test_a2a_invoke_contract.py
+- [ ] T027 Add contract test for POST /execute in tests/contract/test_mcp_execute_contract.py
+- [ ] T028 [US1] Return pricing and trust fields in GET /capabilities per OpenAPI in src/services/a2a_service.py and verify example matches
+- [ ] T029 Write validation instructions in docs/validation.md and link from specs/001-composable-agent/quickstart.md
+- [ ] T030 Add OpenAPI 401/403 example bodies (insufficient_scope) under specs/001-composable-agent/contracts/openapi.yaml
+- [ ] T031 Validate presence of 401/403 examples in tests/contract/test_security_examples.py
+- [ ] T032 [US1] Enforce A2A request timeout and map to a clear error in src/services/a2a_api.py
+
 ## Dependencies (story order)
 
 - US1 → US2 → US3 (US1 independent; US2 independent of US3; US3 independent of APIs)
+
+### Task dependencies
+
+- T025 must be implemented before T009
+- T026 must be implemented before T012
+- T027 must be implemented before T014
 
 ## Parallel execution examples
 

@@ -17,6 +17,16 @@ components:
             a2a.invoke: Invoke capabilities
             mcp.execute: Execute MCP actions
   schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          example: insufficient_scope
+        message:
+          type: string
+          example: Required scope a2a.read not present
     Capability:
       type: object
       required: [name, description]
@@ -106,8 +116,26 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Capability' }
-        '401': { description: Unauthorized }
-        '403': { description: Forbidden }
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                missing_token:
+                  value:
+                    code: unauthorized
+                    message: Missing or invalid token
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                insufficient_scope:
+                  value:
+                    code: insufficient_scope
+                    message: Required scope a2a.read not present
   /a2a/invoke:
     post:
       summary: Invoke a capability via A2A
@@ -127,8 +155,36 @@ paths:
                 type: object
         '402': { description: Billing limit exceeded }
         '400': { description: Bad Request }
-        '401': { description: Unauthorized }
-        '403': { description: Forbidden }
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                missing_token:
+                  value:
+                    code: unauthorized
+                    message: Missing or invalid token
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                insufficient_scope:
+                  value:
+                    code: insufficient_scope
+                    message: Required scope a2a.invoke not present
+        '408':
+          description: Request Timeout
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                timed_out:
+                  value:
+                    code: timeout
+                    message: Operation exceeded context.timeout
   /execute:
     post:
       summary: Execute MCP action
@@ -146,6 +202,24 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/MCPExecuteResponse' }
         '400': { description: Bad Request }
-        '401': { description: Unauthorized }
-        '403': { description: Forbidden }
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                missing_token:
+                  value:
+                    code: unauthorized
+                    message: Missing or invalid token
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                insufficient_scope:
+                  value:
+                    code: insufficient_scope
+                    message: Required scope mcp.execute not present
         '404': { description: Unknown capability }

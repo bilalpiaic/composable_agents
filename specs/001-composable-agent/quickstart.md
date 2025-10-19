@@ -18,3 +18,4 @@ This quickstart runs local reference endpoints for A2A discovery/invoke and MCP 
 ## Notes
 - SQLite DB is at ./data/registry.db; created on first run. If DB lock occurs, retry or stop the process using the file. For corruption, follow the recovery steps in research.md.
 - OpenAPI contract is at `specs/001-composable-agent/contracts/openapi.yaml`.
+ - Manifest validation instructions: see `docs/validation.md`.
