@@ -88,15 +88,19 @@ def create_app() -> FastAPI:
         result: List[CapabilityModel] = []
         for c in caps:
             sla = {"p95_latency_ms": c.p95_latency_ms} if c.p95_latency_ms is not None else None
-            result.append(
-                CapabilityModel(
-                    name=c.name,
-                    description=c.description,
-                    input_schema={},
-                    output_schema={},
-                    sla=sla,
-                )
+            # Include demo pricing/trust
+            cap = CapabilityModel(
+                name=c.name,
+                description=c.description,
+                input_schema={},
+                output_schema={},
+                sla=sla,
             )
+            # Attach extra fields by returning dict with additional properties
+            cap_dict = cap.model_dump()
+            cap_dict["pricing"] = {"model": "demo", "currency": "USD", "rates": {"per_invocation": 0.0}}
+            cap_dict["trust"] = {"score": 0.99, "invocations_30d": 1, "success_rate": 1.0}
+            result.append(CapabilityModel.model_validate(cap_dict))
         return result
 
     @app.post(
@@ -116,6 +120,12 @@ def create_app() -> FastAPI:
                 status_code=status.HTTP_408_REQUEST_TIMEOUT,
                 detail={"code": "timeout", "message": "Operation exceeded context.timeout"},
             )
+        # enforce billing.max_cost (demo: require it to be >= 0.0; reject if max_cost == 0)
+        if msg.billing and msg.billing.max_cost is not None and msg.billing.max_cost <= 0:
+            raise HTTPException(
+                status_code=status.HTTP_402_PAYMENT_REQUIRED,
+                detail={"code": "billing_limit", "message": "Billing limit exceeded or zero budget"},
+            )
         # demo behavior: echo back
         return {"echo": msg.payload}
 
@@ -130,8 +140,18 @@ def create_app() -> FastAPI:
         },
     )
     async def execute(req: MCPExecuteRequest, token: Token = Depends(require_scopes(["mcp.execute"]))):
-        # simplistic: return timestamp and echo result
+        # capability validation
+        if not registry.capability_exists(req.capability):
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unknown capability")
+        # simplistic: return timestamp and echo result; also audit log
         ts = datetime.now(timezone.utc)
+        try:
+            audit_line = f"{ts.isoformat()} capability={req.capability} action={req.action} subject={token.subject}\n"
+            audit_path = os.getenv("MCP_AUDIT_LOG", "./data/mcp_audit.log")
+            with open(audit_path, "a", encoding="utf-8") as fh:
+                fh.write(audit_line)
+        except Exception:  # best-effort audit
+            logging.getLogger(__name__).warning("Audit log write failed", exc_info=True)
         return MCPExecuteResponse(result={"ok": True, "capability": req.capability}, timestamp=ts)
 
     class OAuthTokenRequest(BaseModel):

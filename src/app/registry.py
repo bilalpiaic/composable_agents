@@ -90,3 +90,7 @@ class Registry:
             ),
         )
         self._conn.commit()
+
+    def capability_exists(self, name: str) -> bool:
+        cur = self._conn.execute("SELECT 1 FROM capability WHERE name=?", (name,))
+        return cur.fetchone() is not None
