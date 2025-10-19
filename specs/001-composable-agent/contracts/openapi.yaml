@@ -1,0 +1,151 @@
+openapi: 3.0.3
+info:
+  title: Composable Agent Reference APIs
+  version: 0.1.0
+  description: OpenAPI contracts for A2A discovery/invoke and MCP execute (demo)
+servers:
+  - url: http://localhost:8000
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: http://localhost:8000/oauth/token
+          scopes:
+            a2a.read: Read capabilities
+            a2a.invoke: Invoke capabilities
+            mcp.execute: Execute MCP actions
+  schemas:
+    Capability:
+      type: object
+      required: [name, description]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        input_schema: { type: object }
+        output_schema: { type: object }
+        sla:
+          type: object
+          properties:
+            p95_latency_ms: { type: integer }
+    Agent:
+      type: object
+      required: [id, version, organization, capabilities]
+      properties:
+        id: { type: string, description: "DID" }
+        version: { type: string }
+        organization: { type: string }
+        capabilities:
+          type: array
+          items: { $ref: '#/components/schemas/Capability' }
+        pricing:
+          type: object
+          properties:
+            model: { type: string }
+            currency: { type: string }
+            rates:
+              type: object
+              properties:
+                per_invocation: { type: number }
+                per_1k_tokens: { type: number }
+        trust:
+          type: object
+          properties:
+            score: { type: number }
+            invocations_30d: { type: integer }
+            success_rate: { type: number }
+    A2AMessage:
+      type: object
+      required: [sender, recipient, intent, payload]
+      properties:
+        sender: { type: string }
+        recipient: { type: string }
+        intent: { type: string }
+        payload: { type: object }
+        context:
+          type: object
+          properties:
+            timeout: { type: integer, description: "milliseconds" }
+        billing:
+          type: object
+          properties:
+            max_cost: { type: number }
+    MCPExecuteRequest:
+      type: object
+      required: [capability, action, parameters]
+      properties:
+        capability: { type: string }
+        action: { type: string }
+        parameters: { type: object }
+        timestamp: { type: string, format: date-time }
+    MCPExecuteResponse:
+      type: object
+      required: [timestamp]
+      properties:
+        result: { oneOf: [ { type: object }, { type: string } ] }
+        timestamp: { type: string, format: date-time }
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+security:
+  - oauth2: []
+paths:
+  /capabilities:
+    get:
+      summary: List capabilities
+      security:
+        - oauth2: [a2a.read]
+      responses:
+        '200':
+          description: Capability list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Capability' }
+        '401': { description: Unauthorized }
+        '403': { description: Forbidden }
+  /a2a/invoke:
+    post:
+      summary: Invoke a capability via A2A
+      security:
+        - oauth2: [a2a.invoke]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/A2AMessage' }
+      responses:
+        '200':
+          description: Invocation result
+          content:
+            application/json:
+              schema:
+                type: object
+        '402': { description: Billing limit exceeded }
+        '400': { description: Bad Request }
+        '401': { description: Unauthorized }
+        '403': { description: Forbidden }
+  /execute:
+    post:
+      summary: Execute MCP action
+      security:
+        - oauth2: [mcp.execute]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MCPExecuteRequest' }
+      responses:
+        '200':
+          description: Execute result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MCPExecuteResponse' }
+        '400': { description: Bad Request }
+        '401': { description: Unauthorized }
+        '403': { description: Forbidden }
+        '404': { description: Unknown capability }
