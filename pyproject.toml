@@ -1,0 +1,21 @@
+[tool.poetry]
+name = "composable-agents"
+version = "0.1.0"
+description = "Reference endpoints for composable agent architecture"
+authors = ["Unknown <unknown@example.com>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.13"
+fastapi = "^0.115.0"
+uvicorn = {extras = ["standard"], version = "^0.30.0"}
+pydantic = "^2.7.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.0"
+pyyaml = "^6.0.1"
+jsonschema = "^4.22.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
